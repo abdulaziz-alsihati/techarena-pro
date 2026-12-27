@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ميدان التدريب التعاوني والتأهيل التقني | TechArena Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #060e1c;
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        .glass-panel {
+            background: rgba(13, 27, 48, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+        .arena-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .touch-btn {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .pseudo-fs {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            padding: 0.5rem !important;
+            background: #060e1c !important;
+            overflow-y: auto !important;
+        }
+        @keyframes slideFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-fade {
+            animation: slideFade 0.2s ease-out forwards;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #examReportCard, #examReportCard * { visibility: visible; }
+            #examReportCard {
+                position: fixed;
+                inset: 0;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 24px !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-[#060e1c] via-[#0b1930] to-[#060e1c]">
+
+    <!-- TOP AI RADAR & CAREER NOTIFICATION BANNER -->
+    <div id="topAlertBar" class="bg-gradient-to-l from-amber-500/20 via-sky-500/15 to-emerald-500/20 border-b border-amber-400/30 px-3 sm:px-6 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-[11px] shrink-0">
+                    <i class="fa-solid fa-satellite-dish ml-1"></i>رادار الدورات
+                </span>
+                <p id="liveAlertText" class="text-amber-100 font-tajawal truncate"></p>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a id="liveAlertLink" href="https://www.comptia.org/certifications/a" target="_blank" rel="noopener noreferrer" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-bold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span class="hidden md:inline">الانتقال للدورة</span>
+                </a>
+                <button onclick="alertCenter.cycleAlert()" class="touch-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-400/30 text-xs font-bold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span class="hidden sm:inline">التالي</span>
+                </button>
+                <button onclick="alertCenter.openDrawer()" class="touch-btn px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-inbox"></i>
+                    <span>التنبيهات (<span id="alertBadgeCount">5</span>)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI RADAR & ALERTS DRAWER MODAL -->
+    <div id="alertsDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-slate-900 border-2 border-amber-400/50 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl slide-fade my-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-robot"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-xl font-black text-white">رادار الدورات وورش العمل (Gemini AI)</h3>
+                        <p id="radarStatusText" class="text-xs text-slate-400 font-tajawal">تحديث تلقائي شهري كل 30 يوماً مع روابط رسمية مباشرة</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="radarSyncBtn" onclick="alertCenter.runMonthlyAiSync(false)" class="touch-btn px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                        <i id="radarSyncIcon" class="fa-solid fa-rotate"></i>
+                        <span>تحديث الآن</span>
+                    </button>
+                    <button onclick="alertCenter.closeDrawer()" class="touch-btn w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="alertsInboxList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- VIEW 1: MAIN HUB -->
+    <div id="hubView" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
+        <header class="glass-panel rounded-2xl p-4 sm:p-6 shadow-2xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 via-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl sm:text-2xl shadow-lg shrink-0">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                TECH ARENA PRO • AI POWERED
+                            </span>
+                            <span class="text-xs text-emerald-300 font-bold">التدريب التعاوني والتأهيل العملي</span>
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">ميدان التدريب التعاوني والتأهيل التقني</h1>
+                        <p class="text-xs sm:text-sm text-slate-300 font-tajawal mt-0.5">
+                            5 ألعاب ووحدات تفاعلية برسومات مميزة، 30 موقفاً عملياً واقعياً غير مكرر، تقييم كتابي حقيقي عبر Gemini AI، ورادار دورات تلقائي شهرياً.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button onclick="finalExamMgr.open()" class="touch-btn px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center gap-2 transition">
+                        <i class="fa-solid fa-stopwatch"></i>
+                        <span>الاختبار النهائي (15 سؤال • 30 د)</span>
+                    </button>
+                    <button onclick="arenaStore.showResetPrompt()" class="touch-btn px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/40 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>إعادة ضبط</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                <div class="md:col-span-2">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+                        <span class="text-slate-300">نسبة الإنجاز الكلية في الميدان</span>
+                        <span id="hubOverallPct" class="text-emerald-400 font-black">0%</span>
+                    </div>
+                    <div class="w-full h-3.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                        <div id="hubOverallBar" class="h-full bg-gradient-to-l from-emerald-400 via-sky-400 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400">المواقف العملية المجابة</div>
+                        <div id="hubAnsweredCount" class="text-base sm:text-lg font-black text-sky-300">0 / 30</div>
+                    </div>
+                    <i class="fa-solid fa-list-check text-sky-400 text-xl"></i>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400">نقاط الخبرة (XP)</div>
+                        <div id="hubXpCount" class="text-base sm:text-lg font-black text-amber-400">0 XP</div>
+                    </div>
+                    <i class="fa-solid fa-medal text-amber-400 text-xl"></i>
+                </div>
+            </div>
+        </header>
+
+        <section>
+            <h2 class="text-base sm:text-xl font-black text-white mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-gamepad text-emerald-400"></i>
+                <span>اختر اللعبة أو الوحدة التدريبية</span>
+            </h2>
+            <div id="gamesCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <div id="resetPromptBox" class="hidden glass-panel border-rose-500/50 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 slide-fade">
+            <span class="text-xs sm:text-sm text-rose-200 font-tajawal">
+                <i class="fa-solid fa-triangle-exclamation text-rose-400 ml-1"></i>
+                هل تريد تصفير جميع النسب المئوية والمواقف المجابة ونقاط الخبرة؟
+            </span>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="arenaStore.performReset()" class="touch-btn px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">تأكيد التصفير</button>
+                <button onclick="document.getElementById('resetPromptBox').classList.add('hidden')" class="touch-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 2A: ARCADE GAMES VIEWPORT -->
+    <div id="arcadeGameView" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3">
+        <div id="arcadeFsRoot" class="flex-1 flex flex-col gap-3">
+            <header class="glass-panel rounded-2xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="arenaHub.goHome()" class="touch-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs sm:text-sm font-black flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>الرئيسية</span>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="arcBadge" class="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">لعبة</span>
+                            <span id="arcPct" class="text-xs font-black text-emerald-400">0%</span>
+                        </div>
+                        <h2 id="arcTitle" class="text-sm sm:text-base font-black text-white leading-tight">اسم اللعبة</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1 text-center">
+                        <div class="text-[10px] text-slate-400">النقاط</div>
+                        <div id="arcScoreHud" class="text-xs sm:text-sm font-black text-amber-400">0</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1 text-center">
+                        <div class="text-[10px] text-slate-400">المواقف</div>
+                        <div id="arcQHud" class="text-xs sm:text-sm font-black text-emerald-400">0/6</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1 text-center">
+                        <div class="text-[10px] text-slate-400">الفاصل</div>
+                        <div id="arcStopHud" class="text-xs sm:text-sm font-black text-sky-300">1/3</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="arcadeEngine.togglePause()" class="touch-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1">
+                        <i id="arcPauseIcon" class="fa-solid fa-pause"></i>
+                        <span id="arcPauseText" class="hidden md:inline">إيقاف</span>
+                    </button>
+                    <button onclick="audioFx.toggle()" class="touch-btn w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center">
+                        <i id="arcSoundIcon" class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                    <button onclick="fsController.toggle('arcadeFsRoot', 'arcFsBanner', 'arcFsIcon', 'arcFsLabel')" class="touch-btn px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5">
+                        <i id="arcFsIcon" class="fa-solid fa-expand"></i>
+                        <span id="arcFsLabel" class="hidden sm:inline">ملء الشاشة</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="arcFsBanner" class="hidden bg-sky-950/85 border border-sky-500/40 text-sky-200 rounded-xl px-3.5 py-2 text-xs flex items-center justify-between">
+                <span><i class="fa-solid fa-expand text-sky-400 ml-1"></i> وضع ملء الشاشة نشط.</span>
+                <button onclick="fsController.exit('arcadeFsRoot', 'arcFsBanner', 'arcFsIcon', 'arcFsLabel')" class="underline font-bold text-sky-300">تصغير</button>
+            </div>
+
+            <div id="arcStageWrapper" class="relative flex-1 min-h-[340px] sm:min-h-[430px] rounded-2xl overflow-hidden border border-sky-500/25 shadow-2xl bg-[#071326]">
+                <canvas id="arcadeCanvas" class="arena-canvas"></canvas>
+
+                <!-- Start Overlay -->
+                <div id="arcStartOverlay" class="absolute inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 sm:p-6 text-center slide-fade">
+                        <div id="arcTopicPills" class="flex flex-wrap justify-center gap-1.5 mb-2.5"></div>
+                        <h3 id="arcModalTitle" class="text-xl sm:text-2xl font-black text-white mb-1.5"></h3>
+                        <p id="arcModalDesc" class="text-xs sm:text-sm text-slate-300 font-tajawal mb-3.5 leading-relaxed"></p>
+                        <div id="arcModalHint" class="text-xs text-sky-200 bg-slate-900/90 border border-slate-800 rounded-xl p-3 mb-4 font-tajawal"></div>
+                        <button onclick="arcadeEngine.startPlay()" class="touch-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-base shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i>
+                            <span>ابدأ اللعب الآن</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pause Overlay -->
+                <div id="arcPauseOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="glass-panel rounded-2xl max-w-sm w-full p-6 text-center slide-fade">
+                        <h3 class="text-xl font-black text-white mb-2">اللعبة متوقفة مؤقتاً</h3>
+                        <p class="text-xs text-slate-300 font-tajawal mb-4">يمكنك الاستئناف أو الانتقال إلى لعبة أخرى.</p>
+                        <div class="flex flex-col gap-2.5">
+                            <button onclick="arcadeEngine.resumePlay()" class="touch-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">استئناف</button>
+                            <button onclick="arenaHub.goHome()" class="touch-btn w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">تغيير اللعبة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crash Overlay -->
+                <div id="arcCrashOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="glass-panel rounded-2xl max-w-md w-full p-6 text-center slide-fade">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl mx-auto mb-2.5">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-black text-white mb-1">اصطدمت بعائق في الجولة!</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 font-tajawal mb-4">تقدمك في المواقف العملية محفوظ. أكمل الجولة فوراً.</p>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <button onclick="arcadeEngine.retryPlay()" class="touch-btn flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm">متابعة اللعب</button>
+                            <button onclick="arenaHub.goHome()" class="touch-btn py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">القائمة الرئيسية</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STOPS 1-3: Realistic Scenario Modal -->
+                <div id="stopQuizModal" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+                    <div class="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl max-w-2xl w-full p-5 sm:p-6 slide-fade shadow-2xl my-auto">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span id="stopQuizBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">فاصل 1 من 3</span>
+                            <span id="stopQuizTopic" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">المحور</span>
+                        </div>
+                        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 mb-3">
+                            <div class="text-[11px] font-bold text-emerald-400 mb-1">معلومة من الميدان:</div>
+                            <p id="stopQuizInfo" class="text-xs sm:text-sm text-slate-200 font-tajawal leading-relaxed"></p>
+                        </div>
+                        <h3 id="stopQuizQuestion" class="text-base sm:text-lg font-black text-white mb-3 leading-snug"></h3>
+                        <div id="stopQuizOptions" class="grid grid-cols-1 gap-2 mb-3"></div>
+                        <div id="stopQuizFeedback" class="hidden rounded-xl p-3.5 mb-4 border text-xs sm:text-sm font-tajawal leading-relaxed"></div>
+                        <button onclick="stopCycleMgr.nextFromQuiz()" class="touch-btn w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+                            <span>متابعة اللعب</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STOP 4: Real Gemini AI Written Evaluation Modal -->
+                <div id="stopAiModal" class="hidden absolute inset-0 z-30 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+                    <div class="bg-slate-900 border-2 border-sky-500/65 rounded-2xl max-w-2xl w-full p-5 sm:p-6 slide-fade shadow-2xl my-auto">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1.5">
+                                <i class="fa-solid fa-robot"></i>
+                                <span>الفاصل الرابع • تقييم Gemini AI الحقيقي</span>
+                            </span>
+                            <span id="stopAiTopic" class="text-xs font-bold text-amber-300"></span>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 mb-3">
+                            <div class="text-[11px] font-bold text-sky-400 mb-0.5">ما مرّ عليك في الفواصل السابقة:</div>
+                            <p id="stopAiSummary" class="text-xs text-slate-300 font-tajawal leading-relaxed"></p>
+                        </div>
+                        <h3 id="stopAiQuestion" class="text-base sm:text-lg font-black text-white mb-2 leading-snug"></h3>
+                        <textarea id="stopAiTextarea" rows="3" placeholder="اكتب إجابتك العملية هنا ليقيّمها الذكاء الاصطناعي..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none p-3 text-sm text-white font-tajawal mb-3"></textarea>
+                        <div id="stopAiResult" class="hidden rounded-xl p-4 mb-4 border border-sky-500/40 bg-sky-950/40 text-xs sm:text-sm font-tajawal leading-relaxed space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span id="stopAiVerdict" class="font-black text-white"></span>
+                                <span id="stopAiPoints" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs"></span>
+                            </div>
+                            <p id="stopAiComment" class="text-slate-200"></p>
+                            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 text-amber-200 text-xs">
+                                <strong>سؤال مقترح للمشرف:</strong> <span id="stopAiSupervisorPrompt"></span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <button id="stopAiEvalBtn" onclick="stopCycleMgr.evaluateWrittenStop()" class="touch-btn flex-1 py-3 px-5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>تقييم إجابتي بـ Gemini AI</span>
+                            </button>
+                            <button onclick="stopCycleMgr.nextFromAi()" class="touch-btn py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-2">
+                                <span>متابعة اللعب</span>
+                                <i class="fa-solid fa-forward"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RTL Friendly Controls Pad (Right on right, Left on left) -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <button onpointerdown="arcadeEngine.setMove('right', true)"
+                        onpointerup="arcadeEngine.setMove('right', false)"
+                        onpointerleave="arcadeEngine.setMove('right', false)"
+                        onpointercancel="arcadeEngine.setMove('right', false)"
+                        class="touch-btn py-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:scale-[0.98] border border-sky-500/40 text-sky-200 font-black text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span id="padRightLabel">يمين</span>
+                </button>
+                <button onpointerdown="arcadeEngine.doAction()"
+                        class="touch-btn py-3.5 rounded-2xl bg-gradient-to-b from-emerald-600/35 to-emerald-900/45 hover:from-emerald-600/50 active:scale-[0.98] border-2 border-emerald-500/55 text-emerald-100 font-black text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <i id="padActionIcon" class="fa-solid fa-bolt text-emerald-400"></i>
+                    <span id="padActionLabel">حركة</span>
+                </button>
+                <button onpointerdown="arcadeEngine.setMove('left', true)"
+                        onpointerup="arcadeEngine.setMove('left', false)"
+                        onpointerleave="arcadeEngine.setMove('left', false)"
+                        onpointercancel="arcadeEngine.setMove('left', false)"
+                        class="touch-btn py-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:scale-[0.98] border border-sky-500/40 text-sky-200 font-black text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <span id="padLeftLabel">يسار</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 2B: MODULE 5 — LIFESTYLE & CAREER COMPASS -->
+    <div id="compassView" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+        <div id="compassFsRoot" class="flex-1 flex flex-col gap-4">
+            <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+                <div class="flex items-center gap-3">
+                    <button onclick="arenaHub.goHome()" class="touch-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs sm:text-sm font-black flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>الرئيسية</span>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">الوحدة 5 • صحة ومهنة</span>
+                            <span id="compassPctBadge" class="text-xs font-black text-emerald-400">0%</span>
+                        </div>
+                        <h2 class="text-base sm:text-lg font-black text-white">مرشد التوازن والمهنة (بوصلة المتدرب)</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="compassQCounter" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-sky-300">0/6</span>
+                    <button onclick="fsController.toggle('compassFsRoot', 'compassFsBanner', 'compassFsIcon', 'compassFsLabel')" class="touch-btn px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5">
+                        <i id="compassFsIcon" class="fa-solid fa-expand"></i>
+                        <span id="compassFsLabel" class="hidden sm:inline">ملء الشاشة</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="compassFsBanner" class="hidden bg-sky-950/85 border border-sky-500/40 text-sky-200 rounded-xl px-3.5 py-2 text-xs flex items-center justify-between">
+                <span><i class="fa-solid fa-expand text-sky-400 ml-1"></i> وضع ملء الشاشة نشط.</span>
+                <button onclick="fsController.exit('compassFsRoot', 'compassFsBanner', 'compassFsIcon', 'compassFsLabel')" class="underline font-bold text-sky-300">تصغير</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="glass-panel rounded-2xl p-5 space-y-4">
+                    <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-purple-400"></i>
+                        <span>محاكي النوم والاستيقاظ والوجبات الصحية</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="sleepTimeInput" class="block text-xs font-bold text-slate-300 mb-1">وقت النوم</label>
+                            <input id="sleepTimeInput" type="time" value="22:00" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-mono">
+                        </div>
+                        <div>
+                            <label for="wakeTimeInput" class="block text-xs font-bold text-slate-300 mb-1">وقت الاستيقاظ</label>
+                            <input id="wakeTimeInput" type="time" value="05:00" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-mono">
+                        </div>
+                    </div>
+                    <button onclick="compassModule.analyzeRoutine()" class="touch-btn w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                        <span>تقييم جدولي وتوجيه الوجبات والتركيز</span>
+                    </button>
+                    <div id="routineAdviceBox" class="rounded-xl bg-slate-950/90 border border-purple-500/30 p-4 text-xs sm:text-sm font-tajawal text-slate-200 space-y-2 leading-relaxed"></div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-certificate text-amber-400"></i>
+                        <span>الشهادات المهنية ومعرض الظهران للتوظيف</span>
+                    </h3>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-extrabold text-emerald-300 text-xs sm:text-sm">CompTIA A+</div>
+                            <p class="text-xs text-slate-300 font-tajawal">أساسيات الأجهزة وأنظمة التشغيل واستكشاف الأعطال.</p>
+                        </div>
+                        <a href="https://www.comptia.org/certifications/a" target="_blank" rel="noopener noreferrer" class="touch-btn shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">فتح ↗</a>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-extrabold text-sky-300 text-xs sm:text-sm">CompTIA Security+</div>
+                            <p class="text-xs text-slate-300 font-tajawal">حماية الوصول، إدارة التنبيهات، ومبادئ الأمن السيبراني.</p>
+                        </div>
+                        <a href="https://www.comptia.org/certifications/security" target="_blank" rel="noopener noreferrer" class="touch-btn shrink-0 px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-bold">فتح ↗</a>
+                    </div>
+                    <div class="bg-slate-950/80 border border-amber-400/30 rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-extrabold text-amber-300 text-xs sm:text-sm">Cisco Skills for All</div>
+                            <p class="text-xs text-slate-300 font-tajawal">دورات مجانية في الشبكات والأمن السيبراني والتوجيه.</p>
+                        </div>
+                        <a href="https://skillsforall.com/" target="_blank" rel="noopener noreferrer" class="touch-btn shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">فتح ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base sm:text-lg font-black text-white">مواقف التوازن والشهادات والجاهزية المهنية (6 مواقف)</h3>
+                    <button onclick="compassModule.loadNextQuestion()" class="touch-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm">موقف جديد</button>
+                </div>
+                <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span id="compassQTopic" class="text-xs font-extrabold text-purple-300"></span>
+                        <span id="compassQIdLabel" class="text-xs text-slate-400"></span>
+                    </div>
+                    <p id="compassQText" class="text-sm sm:text-base font-black text-white"></p>
+                    <div id="compassQOptions" class="grid grid-cols-1 gap-2"></div>
+                    <div id="compassQFeedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-tajawal"></div>
+                </div>
+                <div class="bg-slate-950/85 border border-sky-500/30 rounded-xl p-4 space-y-2.5">
+                    <label for="compassAiInput" class="block text-xs sm:text-sm font-black text-sky-300">تقييم خطتك المهنية عبر Gemini AI:</label>
+                    <textarea id="compassAiInput" rows="2" placeholder="اكتب خطتك للشهادات ومعرض الظهران..." class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none p-3 text-xs sm:text-sm text-white font-tajawal"></textarea>
+                    <button id="compassAiBtn" onclick="compassModule.evaluateCareerPlan()" class="touch-btn px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>تقييم خطتي بـ Gemini AI</span>
+                    </button>
+                    <div id="compassAiReply" class="hidden rounded-xl bg-sky-950/40 border border-sky-500/30 p-3 text-xs sm:text-sm font-tajawal text-sky-100 leading-relaxed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 3: FINAL EXAM -->
+    <div id="finalExamView" class="hidden flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+        <header class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="finalExamMgr.exitExam()" class="touch-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>العودة للميدان</span>
+                </button>
+                <div>
+                    <h2 class="text-base sm:text-xl font-black text-white">الاختبار النهائي الشامل</h2>
+                    <p class="text-xs text-slate-400">15 سؤالاً واقعياً • المدة 30:00 دقيقة</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-2 text-center">
+                    <div class="text-[10px] text-amber-300 font-bold">الوقت المتبقي</div>
+                    <div id="finalExamTimer" class="text-base sm:text-lg font-black text-amber-400 font-mono">30:00</div>
+                </div>
+                <div class="bg-slate-950 border border-sky-500/40 rounded-xl px-3.5 py-2 text-center">
+                    <div class="text-[10px] text-sky-300 font-bold">السؤال</div>
+                    <div id="finalExamIdxText" class="text-base sm:text-lg font-black text-sky-300">1 / 15</div>
+                </div>
+            </div>
+        </header>
+
+        <div id="finalExamActiveBox" class="glass-panel rounded-2xl p-5 sm:p-7 flex-1 flex flex-col justify-between gap-5 slide-fade">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="finalExamTopicTag" class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30"></span>
+                    <span id="finalExamKindTag" class="text-xs font-bold text-slate-400"></span>
+                </div>
+                <h3 id="finalExamQTitle" class="text-base sm:text-xl font-black text-white leading-relaxed mb-4"></h3>
+                <div id="finalExamChoices" class="space-y-2.5"></div>
+                <div id="finalExamOpenBox" class="hidden">
+                    <textarea id="finalExamOpenText" rows="4" placeholder="اكتب إجابتك للمشرف هنا..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none p-3.5 text-sm text-white font-tajawal"></textarea>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-800">
+                <button id="finalExamPrevBtn" onclick="finalExamMgr.prev()" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">السابق</button>
+                <div class="flex items-center gap-2">
+                    <button id="finalExamNextBtn" onclick="finalExamMgr.next()" class="touch-btn px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm">التالي</button>
+                    <button onclick="finalExamMgr.submit()" class="touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm">تسليم الاختبار</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="examReportCard" class="hidden glass-panel rounded-2xl p-5 sm:p-7 space-y-5 slide-fade">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">تقرير جاهزية المتدرب للمشرف</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-white mt-2">نتيجة الاختبار النهائي - TechArena Pro</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 print:hidden">
+                    <button onclick="finalExamMgr.copySummary()" class="touch-btn px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i><span>نسخ الملخص</span>
+                    </button>
+                    <button onclick="window.print()" class="touch-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i><span>طباعة</span>
+                    </button>
+                    <button onclick="finalExamMgr.exitExam()" class="touch-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">العودة للميدان</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-center">
+                    <div class="text-xs text-slate-400">الدرجة</div>
+                    <div id="repScore" class="text-2xl font-black text-amber-400 mt-1">0 / 15</div>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-center">
+                    <div class="text-xs text-slate-400">النسبة المئوية</div>
+                    <div id="repPct" class="text-2xl font-black text-emerald-400 mt-1">0%</div>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-center">
+                    <div class="text-xs text-slate-400">التقدير</div>
+                    <div id="repVerdict" class="text-sm sm:text-base font-black text-sky-300 mt-1.5">—</div>
+                </div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                <h4 class="font-black text-white text-sm sm:text-base mb-2.5">نسب الإتقان في الألعاب والوحدات الخمس:</h4>
+                <div id="repModulesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-tajawal"></div>
+            </div>
+            <div id="repCopyNotice" class="hidden text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3.5 py-2"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. GEMINI API HELPER (REAL AI EVALUATION & MONTHLY RADAR)
+           ===================================================================== */
+        const GEMINI_API_KEY = ""; // Leave empty in Canvas or insert your key when hosting
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        async function callGeminiJson(systemPrompt, userPrompt, schema = null) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: { responseMimeType: "application/json" }
+            };
+            if (schema) payload.generationConfig.responseSchema = schema;
+
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error("Empty AI response");
+            return JSON.parse(text);
+        }
+
+        /* =====================================================================
+           2. CAREER ALERTS & AUTO-SYNC MONTHLY AI RADAR
+           ===================================================================== */
+        const CAREER_ALERTS = [
+            {
+                tag: 'شهادة دولية',
+                title: 'CompTIA A+ — أساس الدعم الفني والأنظمة',
+                body: 'تثبّت فهم الهاردوير وأنظمة التشغيل واستكشاف الأعطال لتعزيز جاهزيتك في مقابلات الدعم الفني.',
+                url: 'https://www.comptia.org/certifications/a'
+            },
+            {
+                tag: 'أمن سيبراني',
+                title: 'CompTIA Security+ — مدخل الحماية والأمن',
+                body: 'تعزز مهاراتك في حماية الوصول، إدارة التنبيهات، وممارسات أمان المعلومات.',
+                url: 'https://www.comptia.org/certifications/security'
+            },
+            {
+                tag: 'شبكات مجانية',
+                title: 'منصة Cisco Skills for All للشبكات',
+                body: 'دورات تفاعلية مجانية في أساسيات الشبكات والتوجيه والأمن السيبراني بشهادات حضور.',
+                url: 'https://skillsforall.com/'
+            },
+            {
+                tag: 'منصة سعودية',
+                title: 'منصة سطر التعليمية (الاتحاد السعودي)',
+                body: 'مسارات عربية مجانية في البرمجة والأمن السيبراني والحوسبة السحابية.',
+                url: 'https://satr.codes/'
+            },
+            {
+                tag: 'معرض الظهران',
+                title: 'معارض التوظيف في الظهران والمنطقة الشرقية',
+                body: 'جهّز سيرتك الذاتية ومشاريعك التدريبية للتواصل المباشر مع جهات التقنية والهندسة.',
+                url: 'https://www.dhahranexpo.com.sa/'
+            }
+        ];
+
+        const alertCenter = {
+            currentIdx: 0,
+            storageKey: 'techarena_radar_last_sync',
+            itemsKey: 'techarena_radar_items',
+            monthlyMs: 30 * 24 * 60 * 60 * 1000, // 30 يوماً
+
+            initAutoSync() {
+                try {
+                    const savedItems = localStorage.getItem(this.itemsKey);
+                    if (savedItems) {
+                        const parsed = JSON.parse(savedItems);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            CAREER_ALERTS.splice(0, CAREER_ALERTS.length, ...parsed);
+                        }
+                    }
+                    const lastSync = Number(localStorage.getItem(this.storageKey) || 0);
+                    const now = Date.now();
+                    if (!lastSync || (now - lastSync) >= this.monthlyMs) {
+                        this.runMonthlyAiSync(true);
+                    }
+                } catch (e) {}
+            },
+
+            saveSyncState() {
+                try {
+                    localStorage.setItem(this.storageKey, String(Date.now()));
+                    localStorage.setItem(this.itemsKey, JSON.stringify(CAREER_ALERTS));
+                } catch (e) {}
+            },
+
+            renderTopBar() {
+                const item = CAREER_ALERTS[this.currentIdx];
+                if (!item) return;
+                document.getElementById('liveAlertText').textContent = `${item.title}: ${item.body}`;
+                document.getElementById('liveAlertLink').href = item.url || '#';
+                document.getElementById('alertBadgeCount').textContent = String(CAREER_ALERTS.length);
+            },
+
+            cycleAlert() {
+                this.currentIdx = (this.currentIdx + 1) % CAREER_ALERTS.length;
+                this.renderTopBar();
+            },
+
+            renderInbox() {
+                const list = document.getElementById('alertsInboxList');
+                list.innerHTML = CAREER_ALERTS.map(a => `
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">${a.tag}</span>
+                            <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="touch-btn px-3 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 transition">
+                                <span>الانتقال للدورة / الورشة</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-black text-white">${a.title}</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 font-tajawal leading-relaxed">${a.body}</p>
+                    </div>
+                `).join('');
+            },
+
+            openDrawer() {
+                this.renderInbox();
+                document.getElementById('alertsDrawerModal').classList.remove('hidden');
+            },
+
+            closeDrawer() {
+                document.getElementById('alertsDrawerModal').classList.add('hidden');
+            },
+
+            async runMonthlyAiSync(silent = false) {
+                const statusEl = document.getElementById('radarStatusText');
+                const iconEl = document.getElementById('radarSyncIcon');
+                const btnEl = document.getElementById('radarSyncBtn');
+                if (!silent && btnEl) {
+                    btnEl.disabled = true;
+                    iconEl.className = 'fa-solid fa-spinner fa-spin';
+                    statusEl.textContent = 'جاري البحث الشهري وتحديث الدورات عبر Gemini AI...';
+                }
+
+                try {
+                    const sys = "أنت مستشار مهني تقني في السعودية. أعد قائمة JSON من 5 دورات وورشات ومعارض توظيف حقيقية ومفيدة لطلاب التدريب التعاوني التقني مع روابطها الرسمية المباشرة فقط: CompTIA A+ (https://www.comptia.org/certifications/a), CompTIA Security+ (https://www.comptia.org/certifications/security), Cisco Skills for All (https://skillsforall.com/), منصة سطر (https://satr.codes/), دروب (https://doroob.sa/), معرض الظهران (https://www.dhahranexpo.com.sa/).";
+                    const usr = "اقترح 5 تنبيهات دورات وورشات لشهر جديد بصيغة مصفوفة JSON.";
+                    const schema = {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                tag: { type: "STRING" },
+                                title: { type: "STRING" },
+                                body: { type: "STRING" },
+                                url: { type: "STRING" }
+                            },
+                            required: ["tag", "title", "body", "url"]
+                        }
+                    };
+                    const items = await callGeminiJson(sys, usr, schema);
+                    if (Array.isArray(items) && items.length > 0) {
+                        CAREER_ALERTS.splice(0, CAREER_ALERTS.length, ...items);
+                        this.currentIdx = 0;
+                        this.saveSyncState();
+                        this.renderTopBar();
+                        if (!document.getElementById('alertsDrawerModal').classList.contains('hidden')) {
+                            this.renderInbox();
+                        }
+                        if (statusEl) statusEl.textContent = 'تم التحديث التلقائي الشهري بنجاح عبر Gemini AI';
+                    }
+                } catch (e) {
+                    if (!silent && statusEl) {
+                        statusEl.textContent = 'يتم عرض الدورات المحفوظة رسمياً (تحقق من مفتاح API للتحديث الحي)';
+                    }
+                } finally {
+                    if (btnEl) {
+                        btnEl.disabled = false;
+                        iconEl.className = 'fa-solid fa-rotate';
+                    }
+                }
+            }
+        };
+
+        /* =====================================================================
+           3. MODULES & 30 REALISTIC SCENARIO QUESTIONS (6 PER MODULE)
+           ===================================================================== */
+        const ARENA_MODULES = [
+            {
+                id: 'car_rally', kind: 'arcade', mode: 'rally_car',
+                badge: 'لعبة 1 • سيارات 🚗',
+                title: 'رالي السيارات التقني',
+                topics: ['VPN / GlobalProtect', 'Global Catalog', 'Java Runtime'],
+                desc: 'قد سيارة الدعم الفني، تفادَ الحواجز واجمع حزم البيانات مع 6 مواقف عملية واقعية في الشبكات والدومين.',
+                hint: 'التحكم: الأسهم يمين/يسار لتغيير المسار، والمسافة/الزر الأوسط لتفعيل تسارع الدريفت.',
+                leftLabel: 'يسار', actionLabel: 'تسارع دريفت', rightLabel: 'يمين',
+                accent: 'from-emerald-500 to-teal-600'
+            },
+            {
+                id: 'office_chase', kind: 'arcade', mode: 'tom_jerry_chase',
+                badge: 'لعبة 2 • مطاردة 🐭🐱',
+                title: 'مطاردة المكتب الكوميدية',
+                topics: ['Office 365', 'Webex', 'ويندوز 11'],
+                desc: 'مطاردة كوميدية سريعة بين المكاتب مع مواقف عملية في البريد، الاجتماعات، واختصارات النظام.',
+                hint: 'التحكم: الأسهم يمين/يسار للمراوغة، والمسافة/الزر الأوسط للقفز فوق العوائق.',
+                leftLabel: 'يسار', actionLabel: 'قفزة مراوغة', rightLabel: 'يمين',
+                accent: 'from-amber-500 to-orange-600'
+            },
+            {
+                id: 'soccer_rush', kind: 'arcade', mode: 'football_rush',
+                badge: 'لعبة 3 • كرة قدم ⚽',
+                title: 'ملعب التحدي والكرة',
+                topics: ['تهيئة الأجهزة', 'الوصول عن بُعد', 'إدارة البلاغات'],
+                desc: 'سدد كرات الإنجاز داخل الملعب العشبي وتدرب على خطوات تجهيز الأجهزة وحل البلاغات.',
+                hint: 'التحكم: الأسهم يمين/يسار للتحرك، والمسافة/الزر الأوسط لتسديد الكرة نحو العوائق.',
+                leftLabel: 'يسار', actionLabel: 'تسديد كرة', rightLabel: 'يمين',
+                accent: 'from-sky-500 to-cyan-600'
+            },
+            {
+                id: 'cyber_wrestling', kind: 'arcade', mode: 'wrestling_ring',
+                badge: 'لعبة 4 • مصارعة 🥊',
+                title: 'حلبة المصارعة السيبرانية',
+                topics: ['حماية الأجهزة', 'رصد التهديدات', 'التحكم بالوصول'],
+                desc: 'واجه تهديدات البرمجيات الضارة داخل الحلبة القتالية مع مواقف أمنية واقعية.',
+                hint: 'التحكم: الأسهم يمين/يسار للحركة، والمسافة/الزر الأوسط لتوجيه ضربة الدفاع.',
+                leftLabel: 'يسار', actionLabel: 'ضربة دفاع', rightLabel: 'يمين',
+                accent: 'from-rose-500 to-pink-600'
+            },
+            {
+                id: 'career_compass', kind: 'compass', mode: 'compass',
+                badge: 'الوحدة 5 • صحة ومهنة',
+                title: 'مرشد التوازن والمهنة',
+                topics: ['النوم والوجبات', 'A+ & Security+ & Cisco', 'معرض الظهران'],
+                desc: 'اضبط أوقات نومك ووجباتك، وتعرّف على الشهادات المعتمدة وقيّم خطتك عبر Gemini AI.',
+                hint: 'تفاعلي: محاكي النوم والوجبات + 6 مواقف + تقييم خطة مهنية بالذكاء الاصطناعي.',
+                leftLabel: '—', actionLabel: '—', rightLabel: '—',
+                accent: 'from-purple-500 to-indigo-600'
+            }
+        ];
+
+        const QUESTION_BANKS = {
+            car_rally: [
+                { id: 'cr1', moduleId: 'car_rally', topic: 'VPN', info: 'GlobalProtect ينشئ نفقاً مشفراً لربط الموظف عن بُعد بالشبكة الداخلية.', question: 'موظف يعمل من المنزل ولا يستطيع فتح النظام الداخلي؛ ما أول خطوة فحص؟', options: ['التحقق من اتصال VPN والمصادقة', 'حذف ملفات النظام المؤقتة', 'تغيير خلفية سطح المكتب'], correctIndex: 0, explanation: 'الأنظمة الداخلية تتطلب اتصال VPN نشط ومصادقة سليمة من خارج مقر العمل.', supervisorQ: 'ما سبب فشل VPN المتكرر وكيف نراجع السجلات؟' },
+                { id: 'cr2', moduleId: 'car_rally', topic: 'Global Catalog', info: 'الفهرس المركزي يسرّع البحث عن المستخدمين والمجموعات في الدومين.', question: 'عند انضمام جهاز جديد للدومين، ما دور Global Catalog؟', options: ['ضغط مقاطع الفيديو', 'تسريع البحث والتحقق من الهوية', 'تحديث تعريف الطابعة'], correctIndex: 1, explanation: 'يساعد الفهرس المركزي في عمليات المصادقة والبحث السريع عبر الدومين.', supervisorQ: 'كم خادماً يعمل كـ Global Catalog في شبكتنا؟' },
+                { id: 'cr3', moduleId: 'car_rally', topic: 'Java Runtime', info: 'تطبيقات Java تتطلب إصداراً متوافقاً من بيئة التشغيل.', question: 'نظام محاسبي يعتمد على Java يظهر خطأ عند التشغيل، ما السبب الأرجح؟', options: ['عدم توافق أو نقص Java Runtime', 'انقطاع كابل الصوت', 'إغلاق شاشة التوقف'], correctIndex: 0, explanation: 'اختلاف إصدار Java يوقف التطبيقات المعتمدة عليه.', supervisorQ: 'هل نعتمد إصداراً موحداً من Java لكل الأقسام؟' },
+                { id: 'cr4', moduleId: 'car_rally', topic: 'DNS', info: 'DNS يحوّل أسماء النطاقات إلى عناوين IP.', question: 'الموظف يفتح المواقع عبر IP لكن ليس بالاسم، أين المشكلة؟', options: ['خادم DNS', 'بطاقة الصوت', 'مساحة القرص الصلب'], correctIndex: 0, explanation: 'تعذّر ترجمة الأسماء يشير مباشرة لمشكلة في DNS.', supervisorQ: 'كيف نتحقق من استجابة DNS عبر الطرفية؟' },
+                { id: 'cr5', moduleId: 'car_rally', topic: 'DHCP', info: 'DHCP يوزّع عناوين IP تلقائياً على الأجهزة.', question: 'جهاز حصل على عنوان يبدأ بـ 169.254.x.x، ماذا يعني؟', options: ['اتصال فائق السرعة', 'فشل الوصول إلى خادم DHCP', 'تفعيل جدار الحماية'], correctIndex: 1, explanation: 'العنوان التلقائي (APIPA) يدل على تعذّر الحصول على IP من DHCP.', supervisorQ: 'كيف نميّز بين مشكلة DHCP ومشكلة الكابل؟' },
+                { id: 'cr6', moduleId: 'car_rally', topic: 'Active Directory', info: 'Active Directory يدير الحسابات والصلاحيات والسياسات.', question: 'تم تغيير كلمة مرور الموظف وظهر قفل للحساب، ما الإجراء الصحيح؟', options: ['فحص سبب القفل وفكه بعد التحقق من الهوية', 'حذف الحساب نهائياً', 'تعطيل الشبكة عن القسم'], correctIndex: 0, explanation: 'يجب التحقق من هوية الموظف أولاً ثم فتح الحساب ومعرفة سبب القفل.', supervisorQ: 'ما سياسة قفل الحسابات المطبقة لدينا؟' }
+            ],
+            office_chase: [
+                { id: 'oc1', moduleId: 'office_chase', topic: 'Office 365', info: 'حزمة Office 365 توفر البريد والملفات السحابية.', question: 'مزامنة OneDrive متوقفة لدى موظف، ما أفضل تصرف أولي؟', options: ['التحقق من حالة الحساب والاتصال بالإنترنت', 'إزالة قرص التخزين', 'تغيير لوحة المفاتيح'], correctIndex: 0, explanation: 'توقف المزامنة غالباً بسبب انتهاء جلسة الدخول أو ضعف الاتصال.', supervisorQ: 'كيف نحل تعارض النسخ في OneDrive بأمان؟' },
+                { id: 'oc2', moduleId: 'office_chase', topic: 'Webex', info: 'Webex مخصص للاجتماعات المرئية ومشاركة الشاشة.', question: 'قبل اجتماع إداري مهم، ما الفحص الأهم في Webex؟', options: ['اختبار الميكروفون والكاميرا والصوت', 'تغيير سمة المتصفح', 'إغلاق جدار الحماية'], correctIndex: 0, explanation: 'فحص أجهزة الصوت والصورة يمنع تعطل الاجتماع.', supervisorQ: 'ما الإعداد المعتمد لمشاركة الشاشة دون إظهار التنبيهات؟' },
+                { id: 'oc3', moduleId: 'office_chase', topic: 'ويندوز 11', info: 'الاختصار Win+L يقفل الشاشة فوراً لحماية الخصوصية.', question: 'عند مغادرة مكتبك مؤقتاً، أي اختصار تستخدمه لحماية الجهاز؟', options: ['Win + L', 'Alt + F4', 'Ctrl + Z'], correctIndex: 0, explanation: 'قفل الشاشة الفوري يمنع أي وصول غير مصرح به.', supervisorQ: 'ما الاختصارات التي توفر عليّ وقتاً في الدعم الفني؟' },
+                { id: 'oc4', moduleId: 'office_chase', topic: 'Outlook', info: 'بريد Outlook يرتبط بخادم Exchange.', question: 'توقفت رسائل جديدة عن الوصول في Outlook، ما الخيار الأول للفحص؟', options: ['التحقق من وضع العمل دون اتصال (Work Offline)', 'حذف الرسائل القديمة', 'إعادة تشغيل الشاشة فقط'], correctIndex: 0, explanation: 'تفعيل Work Offline بالخطأ يمنع إرسال واستقبال الرسائل.', supervisorQ: 'متى نحتاج إعادة إنشاء ملف تعريف Outlook؟' },
+                { id: 'oc5', moduleId: 'office_chase', topic: 'PDF', info: 'قارئ PDF يعرض المستندات الرسمية بشكل موحد.', question: 'ملف PDF رسمي لا يفتح بالتطبيق المعتمد، ماذا تفحص؟', options: ['البرنامج الافتراضي لفتح ملفات .pdf', 'دقة ألوان الشاشة', 'إعدادات الطابعة'], correctIndex: 0, explanation: 'إعداد التطبيق الافتراضي يعيد ربط الامتداد بالبرنامج الصحيح.', supervisorQ: 'أي قارئ PDF معتمد رسمياً للأجهزة لدينا؟' },
+                { id: 'oc6', moduleId: 'office_chase', topic: 'Teams / Collaboration', info: 'مشاركة الملفات عبر السحابة أأمن من إرسال مرفقات مكررة.', question: 'موظف يريد مشاركة ملف متغير يومياً مع فريقه؛ ما الأفضل؟', options: ['مشاركة رابط صلاحية محددة من السحابة', 'إرسال 10 نسخ بالبريد يومياً', 'نشره للعامة دون كلمة مرور'], correctIndex: 0, explanation: 'الرابط السحابي يضمن وجود نسخة واحدة محدّثة بصلاحيات واضحة.', supervisorQ: 'كيف نضبط صلاحيات التحرير والمشاهدة بأمان؟' }
+            ],
+            soccer_rush: [
+                { id: 'sr1', moduleId: 'soccer_rush', topic: 'تهيئة الأجهزة', info: 'التهيئة تشمل التحديثات والتعاريف والربط بالدومين.', question: 'ما الخطوة الأساسية قبل تسليم لابتوب جديد للموظف؟', options: ['التحقق من التحديثات والتعاريف والحماية', 'تسليمه كما هو من الصندوق', 'إيقاف نظام التحديثات'], correctIndex: 0, explanation: 'تسليم جهاز محدّث ومؤمّن يقلل البلاغات اللاحقة.', supervisorQ: 'هل توجد قائمة تحقق موحدة لتسليم الأجهزة؟' },
+                { id: 'sr2', moduleId: 'soccer_rush', topic: 'الوصول عن بُعد', info: 'الدعم عن بُعد يوفر الوقت ويحمي الخصوصية.', question: 'عند الاتصال عن بُعد بجهاز موظف، ما السلوك المهني؟', options: ['الاستئذان المسبق وشرح الخطوات له', 'الدخول دون علمه', 'تصفح ملفاته الشخصية'], correctIndex: 0, explanation: 'الشفافية والاستئذان أساس الثقة في الدعم الفني.', supervisorQ: 'ما الأداة الرسمية المعتمدة للدعم عن بُعد؟' },
+                { id: 'sr3', moduleId: 'soccer_rush', topic: 'إدارة البلاغات', info: 'توثيق البلاغ يبني قاعدة معرفية للفريق.', question: 'انتهيت من حل عطل متكرر لموظف، ما الخطوة الأخيرة؟', options: ['توثيق السبب والحل في تذكرة البلاغ', 'إغلاق التذكرة دون ملاحظات', 'حذف البلاغ من النظام'], correctIndex: 0, explanation: 'التوثيق الجيد يسرّع حل المشكلة مستقبلاً لأي عضو بالفريق.', supervisorQ: 'ما الحقول الإلزامية عند إغلاق تذكرة الدعم؟' },
+                { id: 'sr4', moduleId: 'soccer_rush', topic: 'ترتيب الأولويات', info: 'تقييم الأثر يحدد أولوية التعامل مع البلاغات.', question: 'تزامن بلاغ تعطل شبكة قسم كامل مع طلب تغيير خلفية شاشة؛ من أولاً؟', options: ['تعطل شبكة القسم بالكامل', 'طلب تغيير الخلفية', 'تأجيل الاثنين'], correctIndex: 0, explanation: 'البلاغات ذات الأثر الواسع على العمل لها الأولوية القصوى.', supervisorQ: 'كيف يُطبّق اتفاق مستوى الخدمة (SLA) لدينا؟' },
+                { id: 'sr5', moduleId: 'soccer_rush', topic: 'النسخ الاحتياطي', info: 'النسخ الاحتياطي يحمي بيانات المستخدم عند الصيانة.', question: 'قبل إعادة تثبيت نظام التشغيل لجهاز موظف، ماذا تتأكد منه؟', options: ['اكتمال النسخ الاحتياطي للبيانات المهمة', 'إزالة البرامج فقط', 'تغيير اسم الموظف'], correctIndex: 0, explanation: 'فقدان بيانات العمل خطأ جسيم يمكن تفاديه بالنسخ المسبق.', supervisorQ: 'أين نحفظ النسخ الاحتياطية المؤقتة أثناء الصيانة؟' },
+                { id: 'sr6', moduleId: 'soccer_rush', topic: 'تحديثات النظام', info: 'التحديثات الأمنية تسد الثغرات المكتشفة.', question: 'لماذا نُبقي تحديثات النظام مفعّلة في بيئة العمل؟', options: ['لسد الثغرات وتحسين الاستقرار', 'لزيادة استهلاك الإنترنت فقط', 'لتغيير أيقونات سطح المكتب'], correctIndex: 0, explanation: 'التحديثات المنتظمة خط دفاع رئيسي ضد الهجمات.', supervisorQ: 'هل نؤخر التحديثات الكبرى للاختبار أولاً؟' }
+            ],
+            cyber_wrestling: [
+                { id: 'cw1', moduleId: 'cyber_wrestling', topic: 'حماية الأجهزة', info: 'مضادات الفيروسات الحديثة ترصد السلوك الضار.', question: 'أرسل لك شخص مجهول ملفاً مضغوطاً بعنوان "فاتورة عاجلة"، ماذا تفعل؟', options: ['عدم فتحه والإبلاغ عنه لفريق الأمن', 'فتحه بسرعة للتأكد', 'تمريره لزملائك'], correctIndex: 0, explanation: 'المرفقات المجهولة وسيلة شائعة لنشر البرمجيات الضارة.', supervisorQ: 'كيف نرفع بلاغ تصيّد إلكتروني داخل المنشأة؟' },
+                { id: 'cw2', moduleId: 'cyber_wrestling', topic: 'المصادقة متعددة العوامل', info: 'MFA يضيف طبقة حماية ثانية بجانب كلمة المرور.', question: 'ما الفائدة الأساسية من تفعيل MFA؟', options: ['حماية الحساب حتى لو تسرّبت كلمة المرور', 'تسريع طباعة المستندات', 'إلغاء الحاجة للاتصال بالإنترنت'], correctIndex: 0, explanation: 'العامل الثاني يمنع الدخول غير المصرح به بسهولة.', supervisorQ: 'هل MFA إلزامي لكل حسابات العمل؟' },
+                { id: 'cw3', moduleId: 'cyber_wrestling', topic: 'التصيّد الإلكتروني', info: 'التصيّد يستغل الاستعجال لسرقة بيانات الدخول.', question: 'رسالة بريد تطلب إدخال كلمة مرورك خلال 10 دقائق عبر رابط خارجي؛ هذا يمثل:', options: ['محاولة تصيّد إلكتروني', 'تحديثاً نظامياً رسمياً', 'طلب دعم فني عادي'], correctIndex: 0, explanation: 'الإلحاح والروابط الغريبة أبرز علامات التصيّد.', supervisorQ: 'كيف نتحقق من نطاق المرسل قبل الوثوق بأي رسالة؟' },
+                { id: 'cw4', moduleId: 'cyber_wrestling', topic: 'التحكم بالوصول', info: 'مبدأ أقل صلاحية يقلل أثر الاختراق.', question: 'ما معنى مبدأ "أقل صلاحية" (Least Privilege)؟', options: ['منح المستخدم الصلاحيات اللازمة لعمله فقط', 'إعطاء الجميع صلاحية مدير النظام', 'منع المستخدم من فتح أي برنامج'], correctIndex: 0, explanation: 'تقليص الصلاحيات الزائدة يحمي البيانات والأنظمة.', supervisorQ: 'كيف نراجع صلاحيات الموظفين المنقولين؟' },
+                { id: 'cw5', moduleId: 'cyber_wrestling', topic: 'وسائط USB', info: 'فلاشات USB المجهولة قد تحمل برمجيات خبيثة.', question: 'وجدت ذاكرة USB ملقاة في مواقف العمل، ما التصرف السليم؟', options: ['تسليمها لفريق الأمن وعدم توصيلها بجهازك', 'تجربتها لمعرفة صاحبها', 'تخزين ملفاتك عليها'], correctIndex: 0, explanation: 'توصيل وسائط مجهولة قد يشغل برمجيات ضارة فوراً.', supervisorQ: 'هل منافذ USB مقيّدة بسياسة أمان لدينا؟' },
+                { id: 'cw6', moduleId: 'cyber_wrestling', topic: 'رصد التهديدات', info: 'التصرف السريع يحدّ من انتشار الإصابة.', question: 'إذا اشتبهت بإصابة جهاز بفيروس فدية، ما أول إجراء؟', options: ['عزل الجهاز عن الشبكة وإبلاغ الأمن فوراً', 'إعادة تسمية الملفات', 'الاستمرار بالعمل عليه طبيعياً'], correctIndex: 0, explanation: 'العزل الفوري يمنع انتقال العدوى لبقية الأجهزة.', supervisorQ: 'ما رقم أو قناة الطوارئ الأمنية لدينا؟' }
+            ],
+            career_compass: [
+                { id: 'cc1', moduleId: 'career_compass', topic: 'النوم والتركيز', info: 'النوم الكافي (7–8 ساعات) يدعم الذاكرة وسرعة البديهة.', question: 'كيف يؤثر النوم المنتظم على أدائك في التدريب التعاوني؟', options: ['يرفع التركيز وسرعة حل البلاغات التقنية', 'يقلل القدرة على الفهم', 'لا علاقة له بالعمل'], correctIndex: 0, explanation: 'النوم السليم يحسن الذاكرة العاملة والتركيز طوال الدوام.', supervisorQ: 'كيف أوازن بين ساعات التدريب والمذاكرة للشهادات؟' },
+                { id: 'cc2', moduleId: 'career_compass', topic: 'التغذية الصحية', info: 'الوجبة المتوازنة تمنع هبوط الطاقة في منتصف اليوم.', question: 'أي خيار فطور يدعم نشاطك الذهني طوال فترة الصباح؟', options: ['بروتين + شوفان أو خبز كامل + ماء', 'مشروب غازي وحلوى فقط', 'تجاهل الفطور والاعتماد على القهوة فقط'], correctIndex: 0, explanation: 'الكربوهيدرات المعقدة مع البروتين تمنح طاقة ثابتة.', supervisorQ: 'كيف أنظم استراحتي لتفادي الإرهاق أمام الشاشة؟' },
+                { id: 'cc3', moduleId: 'career_compass', topic: 'CompTIA A+', info: 'شهادة A+ تأسيسية للدعم الفني والأجهزة والأنظمة.', question: 'أي مجال تغطيه شهادة CompTIA A+ بشكل رئيسي؟', options: ['الهاردوير وأنظمة التشغيل واستكشاف الأعطال', 'تصميم الأزياء', 'المحاسبة الضريبية'], correctIndex: 0, explanation: 'A+ من أشهر شهادات الدخول لمجال الدعم الفني.', supervisorQ: 'هل تنصحني بالبدء بـ A+ قبل التخصص في الأمن؟' },
+                { id: 'cc4', moduleId: 'career_compass', topic: 'CompTIA Security+', info: 'شهادة Security+ تبني أساساً معتمداً في الأمن السيبراني.', question: 'ما القيمة المضافة لشهادة Security+ في سيرتك الذاتية؟', options: ['تثبت فهمك لمبادئ حماية الأنظمة والشبكات', 'تعوض عن جميع المهارات العملية تماماً', 'تخص التصميم الجرافيكي فقط'], correctIndex: 0, explanation: 'Security+ معيار معروف عالمياً لمدخل الأمن السيبراني.', supervisorQ: 'ما المهارات العملية المكمّلة لـ Security+؟' },
+                { id: 'cc5', moduleId: 'career_compass', topic: 'Cisco Skills for All', info: 'منصة Cisco توفر مسارات شبكات وأمن مجانية.', question: 'كيف تستفيد بأقصى شكل من دورات Cisco المجانية؟', options: ['التطبيق العملي بالمعامل الافتراضية وتوثيق المشاريع', 'تشغيل الفيديو دون تجربة', 'جمع الشهادات دون فهم المحتوى'], correctIndex: 0, explanation: 'التطبيق العملي هو ما يميزك في المقابلات الوظيفية.', supervisorQ: 'ما أبرز بروتوكولات الشبكات المطلوبة في السوق؟' },
+                { id: 'cc6', moduleId: 'career_compass', topic: 'معرض الظهران', info: 'معارض التوظيف فرصة مباشرة للقاء الشركات.', question: 'ما أفضل تجهيز قبل حضور معرض التوظيف في الظهران؟', options: ['سيرة ذاتية محدّثة وملخص واضح لمشاريعك التدريبية', 'الحضور دون سيرة ذاتية أو هدف', 'الانتظار حتى يتصل بك الآخرون'], correctIndex: 0, explanation: 'الانطباع الأول الواضح والمختصر يفتح باب المقابلة.', supervisorQ: 'كيف أقدّم نفسي في 60 ثانية أمام مسؤول التوظيف؟' }
+            ]
+        };
+
+        /* =====================================================================
+           4. PERSISTENT PROGRESS STORE
+           ===================================================================== */
+        const arenaStore = {
+            key: 'coop_tech_arena_pro_v2',
+            data: {
+                answered: { car_rally: [], office_chase: [], soccer_rush: [], cyber_wrestling: [], career_compass: [] },
+                xp: 0,
+                bestExamPct: null
+            },
+            load() {
+                try {
+                    const raw = localStorage.getItem(this.key);
+                    if (raw) {
+                        const p = JSON.parse(raw);
+                        if (p && p.answered) {
+                            this.data = {
+                                answered: {
+                                    car_rally: Array.isArray(p.answered.car_rally) ? p.answered.car_rally : [],
+                                    office_chase: Array.isArray(p.answered.office_chase) ? p.answered.office_chase : [],
+                                    soccer_rush: Array.isArray(p.answered.soccer_rush) ? p.answered.soccer_rush : [],
+                                    cyber_wrestling: Array.isArray(p.answered.cyber_wrestling) ? p.answered.cyber_wrestling : [],
+                                    career_compass: Array.isArray(p.answered.career_compass) ? p.answered.career_compass : []
+                                },
+                                xp: Number(p.xp) || 0,
+                                bestExamPct: p.bestExamPct ?? null
+                            };
+                        }
+                    }
+                } catch (e) {}
+            },
+            save() {
+                try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {}
+            },
+            recordAnswer(modId, qId) {
+                if (!this.data.answered[modId]) this.data.answered[modId] = [];
+                if (!this.data.answered[modId].includes(qId)) {
+                    this.data.answered[modId].push(qId);
+                    this.save();
+                }
+            },
+            addXp(pts) {
+                this.data.xp += Math.max(0, Math.round(pts));
+                this.save();
+            },
+            getAnsweredCount(modId) {
+                const arr = this.data.answered[modId] || [];
+                const total = (QUESTION_BANKS[modId] || []).length || 6;
+                return Math.min(total, arr.length);
+            },
+            getPercent(modId) {
+                const total = (QUESTION_BANKS[modId] || []).length || 6;
+                return Math.round((this.getAnsweredCount(modId) / total) * 100);
+            },
+            getTotalAnswered() {
+                return ARENA_MODULES.reduce((sum, m) => sum + this.getAnsweredCount(m.id), 0);
+            },
+            getTotalQuestions() {
+                return ARENA_MODULES.reduce((sum, m) => sum + ((QUESTION_BANKS[m.id] || []).length || 6), 0);
+            },
+            getOverallPercent() {
+                const tot = this.getTotalQuestions();
+                return tot ? Math.round((this.getTotalAnswered() / tot) * 100) : 0;
+            },
+            getNextNonRepeatingQuestion(modId) {
+                const bank = QUESTION_BANKS[modId] || [];
+                const done = new Set(this.data.answered[modId] || []);
+                for (const q of bank) {
+                    if (!done.has(q.id)) return q;
+                }
+                return bank[(this.data.answered[modId] || []).length % bank.length];
+            },
+            showResetPrompt() {
+                document.getElementById('resetPromptBox').classList.remove('hidden');
+            },
+            performReset() {
+                this.data = {
+                    answered: { car_rally: [], office_chase: [], soccer_rush: [], cyber_wrestling: [], career_compass: [] },
+                    xp: 0,
+                    bestExamPct: null
+                };
+                this.save();
+                document.getElementById('resetPromptBox').classList.add('hidden');
+                arenaHub.render();
+            }
+        };
+
+        /* =====================================================================
+           5. AUDIO & FULLSCREEN CONTROLLERS
+           ===================================================================== */
+        const audioFx = {
+            enabled: true, ctx: null,
+            ensure() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            },
+            toggle() {
+                this.enabled = !this.enabled;
+                const el = document.getElementById('arcSoundIcon');
+                if (el) el.className = this.enabled ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs text-rose-400';
+            },
+            playTone(f1, f2, dur, type = 'sine', vol = 0.11) {
+                if (!this.enabled) return;
+                this.ensure();
+                if (!this.ctx) return;
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(f1, t);
+                if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(45, f2), t + dur);
+                gain.gain.setValueAtTime(vol, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(t); osc.stop(t + dur);
+            },
+            move() { this.playTone(300, 560, 0.12, 'triangle', 0.11); },
+            good() { this.playTone(640, 920, 0.12, 'sine', 0.11); },
+            stop() { this.playTone(440, 660, 0.18, 'triangle', 0.12); },
+            hit() { this.playTone(170, 72, 0.24, 'sawtooth', 0.14); }
+        };
+
+        const fsController = {
+            pseudoRootId: null, pseudoBannerId: null, pseudoIconId: null, pseudoLabelId: null,
+            isActive() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || this.pseudoRootId); },
+            async toggle(rootId, bannerId, iconId, labelId) {
+                if (this.isActive()) await this.exit(rootId, bannerId, iconId, labelId);
+                else await this.enter(rootId, bannerId, iconId, labelId);
+            },
+            async enter(rootId, bannerId, iconId, labelId) {
+                const el = document.getElementById(rootId) || document.documentElement;
+                const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+                if (req) {
+                    try {
+                        const res = req.call(el);
+                        if (res && typeof res.then === 'function') await res;
+                        this.refreshIcons(iconId, labelId);
+                        setTimeout(() => arcadeEngine.resize(), 50);
+                        return;
+                    } catch (e) {}
+                }
+                this.pseudoRootId = rootId; this.pseudoBannerId = bannerId; this.pseudoIconId = iconId; this.pseudoLabelId = labelId;
+                el.classList.add('pseudo-fs');
+                document.getElementById(bannerId)?.classList.remove('hidden');
+                this.refreshIcons(iconId, labelId);
+                setTimeout(() => arcadeEngine.resize(), 50);
+            },
+            async exit(rootId, bannerId, iconId, labelId) {
+                if (this.pseudoRootId) {
+                    document.getElementById(this.pseudoRootId)?.classList.remove('pseudo-fs');
+                    document.getElementById(this.pseudoBannerId)?.classList.add('hidden');
+                    this.pseudoRootId = null;
+                }
+                const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (ex && (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement)) {
+                    try { await ex.call(document); } catch (e) {}
+                }
+                this.refreshIcons(iconId || this.pseudoIconId, labelId || this.pseudoLabelId);
+                setTimeout(() => arcadeEngine.resize(), 50);
+            },
+            refreshIcons(iconId, labelId) {
+                const active = this.isActive();
+                const ic = document.getElementById(iconId);
+                const lb = document.getElementById(labelId);
+                if (ic) ic.className = active ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+                if (lb) lb.textContent = active ? 'تصغير' : 'ملء الشاشة';
+            }
+        };
+
+        /* =====================================================================
+           6. HUB & NAVIGATION
+           ===================================================================== */
+        const arenaHub = {
+            render() {
+                const overallPct = arenaStore.getOverallPercent();
+                document.getElementById('hubOverallPct').textContent = `${overallPct}%`;
+                document.getElementById('hubOverallBar').style.width = `${overallPct}%`;
+                document.getElementById('hubAnsweredCount').textContent = `${arenaStore.getTotalAnswered()} / ${arenaStore.getTotalQuestions()}`;
+                document.getElementById('hubXpCount').textContent = `${arenaStore.data.xp} XP`;
+
+                document.getElementById('gamesCardsGrid').innerHTML = ARENA_MODULES.map(m => {
+                    const mAns = arenaStore.getAnsweredCount(m.id);
+                    const mTot = (QUESTION_BANKS[m.id] || []).length || 6;
+                    const mPct = arenaStore.getPercent(m.id);
+                    return `
+                        <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xl">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-950 text-sky-300 border border-slate-800">${m.badge}</span>
+                                    <span class="text-sm font-black ${mPct >= 100 ? 'text-emerald-400' : 'text-amber-400'}">${mPct}%</span>
+                                </div>
+                                <h3 class="text-lg font-black text-white mb-1.5">${m.title}</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 font-tajawal leading-relaxed mb-3">${m.desc}</p>
+                                <div class="flex flex-wrap gap-1.5 mb-3.5">
+                                    ${m.topics.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-950 text-emerald-300 border border-slate-800">${t}</span>`).join('')}
+                                </div>
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                                    <span>المواقف: <strong class="text-white">${mAns} / ${mTot}</strong></span>
+                                    <span>${mPct >= 100 ? 'مكتمل 100%' : 'قيد التقدم'}</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                                    <div class="h-full bg-gradient-to-l ${m.accent} transition-all duration-300" style="width: ${mPct}%"></div>
+                                </div>
+                            </div>
+                            <button onclick="arenaHub.launch('${m.id}')" class="touch-btn w-full py-3 rounded-xl bg-gradient-to-r ${m.accent} hover:brightness-110 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-play"></i>
+                                <span>${mAns > 0 ? 'متابعة الوحدة' : 'بدء الوحدة'}</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            },
+            launch(modId) {
+                const mod = ARENA_MODULES.find(x => x.id === modId);
+                if (!mod) return;
+                document.getElementById('hubView').classList.add('hidden');
+                document.getElementById('finalExamView').classList.add('hidden');
+                if (mod.kind === 'compass') {
+                    document.getElementById('arcadeGameView').classList.add('hidden');
+                    document.getElementById('compassView').classList.remove('hidden');
+                    compassModule.open();
+                } else {
+                    document.getElementById('compassView').classList.add('hidden');
+                    document.getElementById('arcadeGameView').classList.remove('hidden');
+                    arcadeEngine.load(mod);
+                }
+            },
+            goHome() {
+                fsController.exit();
+                arcadeEngine.halt();
+                document.getElementById('arcadeGameView').classList.add('hidden');
+                document.getElementById('compassView').classList.add('hidden');
+                document.getElementById('finalExamView').classList.add('hidden');
+                document.getElementById('hubView').classList.remove('hidden');
+                this.render();
+            }
+        };
+
+        /* =====================================================================
+           7. STOP CYCLE & REAL GEMINI AI EVALUATOR
+           ===================================================================== */
+        const stopCycleMgr = {
+            stopIndex: 0, summaries: [], activeQ: null, answeredFlag: false,
+            reset() {
+                this.stopIndex = 0; this.summaries = []; this.activeQ = null; this.answeredFlag = false;
+                document.getElementById('stopQuizModal').classList.add('hidden');
+                document.getElementById('stopAiModal').classList.add('hidden');
+                this.syncHud();
+            },
+            syncHud() {
+                const el = document.getElementById('arcStopHud');
+                if (el) el.textContent = this.stopIndex < 3 ? `${this.stopIndex + 1}/3` : '4 (AI)';
+            },
+            trigger(modId) {
+                if (arcadeEngine.status !== 'playing') return;
+                arcadeEngine.status = 'stopped';
+                arcadeEngine.clearKeys();
+                audioFx.stop();
+
+                if (this.stopIndex < 3) {
+                    this.stopIndex++; this.syncHud();
+                    const q = arenaStore.getNextNonRepeatingQuestion(modId);
+                    this.activeQ = q; this.answeredFlag = false;
+                    this.summaries.push(`${q.topic}: ${q.info}`);
+                    if (this.summaries.length > 3) this.summaries.shift();
+
+                    document.getElementById('stopQuizBadge').textContent = `فاصل ${this.stopIndex} من 3 • موقف عملي`;
+                    document.getElementById('stopQuizTopic').textContent = q.topic;
+                    document.getElementById('stopQuizInfo').textContent = q.info;
+                    document.getElementById('stopQuizQuestion').textContent = q.question;
+                    document.getElementById('stopQuizFeedback').classList.add('hidden');
+
+                    document.getElementById('stopQuizOptions').innerHTML = q.options.map((o, idx) => `
+                        <button onclick="stopCycleMgr.pickAnswer(${idx})" class="touch-btn text-right w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-slate-100 transition">${o}</button>
+                    `).join('');
+                    document.getElementById('stopQuizModal').classList.remove('hidden');
+                } else {
+                    this.stopIndex = 0; this.syncHud();
+                    const mod = arcadeEngine.currentMod;
+                    const topic = mod ? mod.topics[0] : 'الدعم الفني';
+                    document.getElementById('stopAiTopic').textContent = `محور: ${topic}`;
+                    document.getElementById('stopAiSummary').textContent = this.summaries.join(' • ') || `مراجعة ${topic}.`;
+                    document.getElementById('stopAiQuestion').textContent = `تحدي Gemini AI (${mod ? mod.title : ''}): اشرح بأسلوبك متى نستخدم (${topic}) وكيف تتعامل معه عملياً؟`;
+                    document.getElementById('stopAiTextarea').value = '';
+                    document.getElementById('stopAiResult').classList.add('hidden');
+                    document.getElementById('stopAiModal').classList.remove('hidden');
+                }
+            },
+            pickAnswer(idx) {
+                if (this.answeredFlag || !this.activeQ) return;
+                this.answeredFlag = true;
+                const q = this.activeQ;
+                arenaStore.recordAnswer(q.moduleId, q.id);
+
+                Array.from(document.getElementById('stopQuizOptions').querySelectorAll('button')).forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === q.correctIndex) btn.className = 'text-right w-full p-3 rounded-xl bg-emerald-950/85 border-2 border-emerald-400 text-xs sm:text-sm font-black text-emerald-200';
+                    else if (i === idx) btn.className = 'text-right w-full p-3 rounded-xl bg-rose-950/75 border border-rose-500 text-xs sm:text-sm font-bold text-rose-200';
+                });
+
+                const fb = document.getElementById('stopQuizFeedback');
+                if (idx === q.correctIndex) {
+                    audioFx.good(); arcadeEngine.addScore(25); arenaStore.addXp(25);
+                    fb.className = 'rounded-xl p-3.5 mb-4 border border-emerald-500/40 bg-emerald-500/10 text-xs sm:text-sm font-tajawal text-emerald-200';
+                    fb.innerHTML = `<strong>إجابة صحيحة (+25 XP):</strong> ${q.explanation}<br><span class="text-amber-300 text-xs block mt-1">للمشرف: ${q.supervisorQ}</span>`;
+                } else {
+                    audioFx.hit(); arcadeEngine.addScore(10); arenaStore.addXp(10);
+                    fb.className = 'rounded-xl p-3.5 mb-4 border border-amber-500/40 bg-amber-500/10 text-xs sm:text-sm font-tajawal text-amber-100';
+                    fb.innerHTML = `<strong>توضيح (+10 XP):</strong> ${q.explanation}<br><span class="text-sky-300 text-xs block mt-1">اسأل المشرف: ${q.supervisorQ}</span>`;
+                }
+                fb.classList.remove('hidden');
+                arcadeEngine.refreshHud();
+            },
+            nextFromQuiz() {
+                document.getElementById('stopQuizModal').classList.add('hidden');
+                if (!this.answeredFlag && this.activeQ) {
+                    arenaStore.recordAnswer(this.activeQ.moduleId, this.activeQ.id);
+                    arcadeEngine.refreshHud();
+                }
+                arcadeEngine.resumeAfterStop(2.0);
+            },
+            async evaluateWrittenStop() {
+                const txt = (document.getElementById('stopAiTextarea').value || '').trim();
+                const mod = arcadeEngine.currentMod;
+                const topic = mod ? mod.topics[0] : 'التقنية';
+                if (txt.length < 4) {
+                    document.getElementById('stopAiVerdict').textContent = 'اكتب إجابتك أولاً';
+                    document.getElementById('stopAiPoints').textContent = '0 XP';
+                    document.getElementById('stopAiComment').textContent = 'يرجى كتابة جملة واضحة حول الموضوع ليتم تقييمها عبر Gemini AI.';
+                    document.getElementById('stopAiSupervisorPrompt').textContent = `كيف أطبّق (${topic}) في بيئة العمل؟`;
+                    document.getElementById('stopAiResult').classList.remove('hidden');
+                    return;
+                }
+
+                const btn = document.getElementById('stopAiEvalBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التقييم بـ Gemini AI...</span>';
+
+                let verdict = 'تقييم Gemini AI';
+                let pts = 30;
+                let comment = `شكراً لمحاولتك حول (${topic}). لتقييم ذكي حي تأكد من وجود اتصال ومفتاح Gemini API.`;
+                let supervisorPrompt = `أستاذ/مشرف، كيف نطبّق (${topic}) في حالات العمل اليومية؟`;
+
+                try {
+                    const sys = "أنت مدرب تقني وخبير تدريب تعاوني. قيّم إجابة الطالب التقنية بالعربية وأعد JSON يحتوي على: verdict (تقييم موجز), points (رقم من 10 إلى 50), comment (تعليق عملي دقيق يبين ما أصابه وما يمكن تحسينه), supervisorPrompt (سؤال ذكي يقترحه الطالب على مشرفه).";
+                    const usr = `المحور: ${topic}\nإجابة الطالب: ${txt}`;
+                    const schema = {
+                        type: "OBJECT",
+                        properties: {
+                            verdict: { type: "STRING" },
+                            points: { type: "NUMBER" },
+                            comment: { type: "STRING" },
+                            supervisorPrompt: { type: "STRING" }
+                        },
+                        required: ["verdict", "points", "comment", "supervisorPrompt"]
+                    };
+                    const res = await callGeminiJson(sys, usr, schema);
+                    verdict = res.verdict || verdict;
+                    pts = Math.max(10, Math.min(50, Number(res.points) || 30));
+                    comment = res.comment || comment;
+                    supervisorPrompt = res.supervisorPrompt || supervisorPrompt;
+                } catch (e) {}
+
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>تقييم إجابتي بـ Gemini AI</span>';
+
+                audioFx.good();
+                arcadeEngine.addScore(pts);
+                arenaStore.addXp(pts);
+                arcadeEngine.refreshHud();
+
+                document.getElementById('stopAiVerdict').textContent = verdict;
+                document.getElementById('stopAiPoints').textContent = `+${pts} XP`;
+                document.getElementById('stopAiComment').textContent = comment;
+                document.getElementById('stopAiSupervisorPrompt').textContent = supervisorPrompt;
+                document.getElementById('stopAiResult').classList.remove('hidden');
+            },
+            nextFromAi() {
+                document.getElementById('stopAiModal').classList.add('hidden');
+                arcadeEngine.resumeAfterStop(2.3);
+            }
+        };
+
+        /* =====================================================================
+           8. ARCADE ENGINE WITH DISTINCT EMOJI/VISUAL THEMES
+           ===================================================================== */
+        const arcadeEngine = {
+            canvas: null, ctx: null, w: 800, h: 420, dpr: 1,
+            currentMod: null, status: 'idle', rafId: null, lastTs: 0,
+            score: 0, runTime: 0, nextStopSec: 9.0, invulnSec: 0, boostSec: 0,
+            leftDown: false, rightDown: false,
+            player: { x: 380, y: 310, w: 50, h: 52, vy: 0, onGround: true },
+            rival: { x: 100, y: 315, w: 46, h: 46 },
+            hazards: [], pickups: [], shots: [], sparks: [],
+            hazardTimer: 0.9, pickupTimer: 1.2, roadScroll: 0,
+
+            init() {
+                this.canvas = document.getElementById('arcadeCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.resize()).observe(document.getElementById('arcStageWrapper'));
+                else window.addEventListener('resize', () => this.resize());
+
+                window.addEventListener('keydown', (e) => {
+                    const tag = document.activeElement ? document.activeElement.tagName : '';
+                    if (tag === 'TEXTAREA' || tag === 'INPUT' || this.status !== 'playing') return;
+                    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); this.leftDown = true; }
+                    else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); this.rightDown = true; }
+                    else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) this.doAction(); }
+                });
+                window.addEventListener('keyup', (e) => {
+                    if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.leftDown = false;
+                    if (e.code === 'ArrowRight' || e.code === 'KeyD') this.rightDown = false;
+                });
+                this.renderFrame();
+            },
+
+            load(mod) {
+                this.halt(); this.currentMod = mod; this.status = 'idle';
+                this.score = 0; this.runTime = 0; this.nextStopSec = 9.0; this.invulnSec = 0; this.boostSec = 0;
+                this.clearKeys();
+                document.getElementById('arcBadge').textContent = mod.badge;
+                document.getElementById('arcTitle').textContent = mod.title;
+                document.getElementById('arcModalTitle').textContent = mod.title;
+                document.getElementById('arcModalDesc').textContent = mod.desc;
+                document.getElementById('arcModalHint').textContent = mod.hint;
+                document.getElementById('arcTopicPills').innerHTML = mod.topics.map(t => `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${t}</span>`).join('');
+                document.getElementById('padLeftLabel').textContent = mod.leftLabel;
+                document.getElementById('padActionLabel').textContent = mod.actionLabel;
+                document.getElementById('padRightLabel').textContent = mod.rightLabel;
+                document.getElementById('arcStartOverlay').classList.remove('hidden');
+                document.getElementById('arcPauseOverlay').classList.add('hidden');
+                document.getElementById('arcCrashOverlay').classList.add('hidden');
+                stopCycleMgr.reset(); this.refreshHud(); this.resize(); this.renderFrame();
+            },
+
+            refreshHud() {
+                if (!this.currentMod) return;
+                const id = this.currentMod.id;
+                document.getElementById('arcPct').textContent = `${arenaStore.getPercent(id)}%`;
+                document.getElementById('arcScoreHud').textContent = Math.floor(this.score);
+                document.getElementById('arcQHud').textContent = `${arenaStore.getAnsweredCount(id)}/${(QUESTION_BANKS[id] || []).length || 6}`;
+            },
+
+            addScore(pts) { this.score += pts; this.refreshHud(); },
+            resize() {
+                const wrap = document.getElementById('arcStageWrapper');
+                if (!wrap || !this.canvas) return;
+                const rect = wrap.getBoundingClientRect();
+                this.w = Math.max(300, Math.floor(rect.width));
+                this.h = Math.max(240, Math.floor(rect.height));
+                this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.canvas.width = Math.floor(this.w * this.dpr);
+                this.canvas.height = Math.floor(this.h * this.dpr);
+                this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+                const ground = this.groundLine();
+                this.player.x = Math.max(20, Math.min(this.w - this.player.w - 20, this.player.x));
+                if (this.player.onGround) this.player.y = ground - this.player.h;
+                this.rival.y = ground - this.rival.h;
+            },
+            groundLine() { return Math.floor(this.h * 0.82); },
+            clearKeys() { this.leftDown = false; this.rightDown = false; },
+            setMove(dir, pressed) { audioFx.ensure(); if (dir === 'left') this.leftDown = pressed; if (dir === 'right') this.rightDown = pressed; },
+
+            doAction() {
+                audioFx.ensure();
+                if (this.status === 'idle') { this.startPlay(); return; }
+                if (this.status !== 'playing' || !this.currentMod) return;
+                const mode = this.currentMod.mode;
+                if (mode === 'rally_car') {
+                    this.boostSec = 0.45; this.score += 5; audioFx.move();
+                    this.emitSparks(this.player.x + 25, this.player.y + 45, '#34d399', 8);
+                } else if (mode === 'tom_jerry_chase' || mode === 'football_rush') {
+                    if (this.player.onGround) { this.player.vy = -560; this.player.onGround = false; audioFx.move(); }
+                    if (mode === 'football_rush') this.shots.push({ x: this.player.x + 18, y: this.player.y - 10, w: 18, h: 18, vy: -520, emoji: '⚽' });
+                } else if (mode === 'wrestling_ring') {
+                    this.shots.push({ x: this.player.x + 15, y: this.player.y - 12, w: 22, h: 22, vy: -500, emoji: '⚡' });
+                    this.boostSec = 0.25; audioFx.move();
+                }
+            },
+
+            startPlay() {
+                audioFx.ensure();
+                document.getElementById('arcStartOverlay').classList.add('hidden');
+                document.getElementById('arcPauseOverlay').classList.add('hidden');
+                document.getElementById('arcCrashOverlay').classList.add('hidden');
+                this.runTime = 0; this.nextStopSec = 9.0; this.invulnSec = 1.2; this.boostSec = 0;
+                const ground = this.groundLine();
+                this.player.x = Math.floor(this.w * 0.52 - 25); this.player.y = ground - this.player.h;
+                this.player.vy = 0; this.player.onGround = true;
+                this.rival.x = Math.max(24, Math.floor(this.w * 0.14)); this.rival.y = ground - this.rival.h;
+                this.hazards = []; this.pickups = []; this.shots = []; this.sparks = [];
+                this.hazardTimer = 0.85; this.pickupTimer = 1.2;
+                this.status = 'playing'; this.lastTs = performance.now();
+                this.halt(); this.rafId = requestAnimationFrame((ts) => this.loop(ts));
+            },
+            togglePause() {
+                if (this.status === 'playing') {
+                    this.status = 'paused'; this.clearKeys();
+                    document.getElementById('arcPauseOverlay').classList.remove('hidden');
+                    document.getElementById('arcPauseIcon').className = 'fa-solid fa-play';
+                    document.getElementById('arcPauseText').textContent = 'متابعة';
+                } else if (this.status === 'paused') this.resumePlay();
+            },
+            resumePlay() {
+                document.getElementById('arcPauseOverlay').classList.add('hidden');
+                document.getElementById('arcPauseIcon').className = 'fa-solid fa-pause';
+                document.getElementById('arcPauseText').textContent = 'إيقاف';
+                this.invulnSec = 1.0; this.status = 'playing'; this.lastTs = performance.now();
+                this.halt(); this.rafId = requestAnimationFrame((ts) => this.loop(ts));
+            },
+            resumeAfterStop(invSec = 2.0) {
+                this.invulnSec = invSec;
+                this.hazards = this.hazards.filter(hz => hz.y < this.player.y - 160 || hz.x > this.player.x + 220);
+                this.status = 'playing'; this.lastTs = performance.now();
+                this.halt(); this.rafId = requestAnimationFrame((ts) => this.loop(ts));
+            },
+            retryPlay() {
+                document.getElementById('arcCrashOverlay').classList.add('hidden');
+                this.hazards = []; this.invulnSec = 1.6;
+                this.player.y = this.groundLine() - this.player.h; this.player.vy = 0; this.player.onGround = true;
+                this.status = 'playing'; this.lastTs = performance.now();
+                this.halt(); this.rafId = requestAnimationFrame((ts) => this.loop(ts));
+            },
+            crash() {
+                if (this.status === 'crashed') return;
+                this.status = 'crashed'; this.clearKeys(); audioFx.hit();
+                this.emitSparks(this.player.x + 25, this.player.y + 25, '#f43f5e', 16);
+                this.renderFrame(); document.getElementById('arcCrashOverlay').classList.remove('hidden');
+            },
+            halt() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
+
+            spawnHazard() {
+                const mode = this.currentMod ? this.currentMod.mode : 'rally_car';
+                const ground = this.groundLine();
+                if (mode === 'rally_car') {
+                    this.hazards.push({ x: 30 + Math.random() * Math.max(40, this.w - 90), y: -36, w: 40, h: 40, vy: 230 + Math.random() * 80, emoji: '🚧' });
+                } else if (mode === 'wrestling_ring') {
+                    this.hazards.push({ x: 30 + Math.random() * Math.max(40, this.w - 90), y: -36, w: 42, h: 42, vy: 225 + Math.random() * 85, emoji: '👾' });
+                } else if (mode === 'tom_jerry_chase') {
+                    this.hazards.push({ x: this.w + 25, y: ground - 40, w: 40, h: 40, vx: -(275 + Math.random() * 75), emoji: '🗄️' });
+                } else {
+                    this.hazards.push({ x: this.w + 25, y: ground - 42, w: 38, h: 42, vx: -(265 + Math.random() * 75), emoji: '🥅' });
+                }
+            },
+            spawnPickup() {
+                const mode = this.currentMod ? this.currentMod.mode : 'rally_car';
+                const ground = this.groundLine();
+                if (mode === 'rally_car' || mode === 'wrestling_ring') {
+                    this.pickups.push({ x: 30 + Math.random() * Math.max(40, this.w - 70), y: -24, r: 14, vy: 190, emoji: mode === 'rally_car' ? '🔋' : '🛡️' });
+                } else {
+                    this.pickups.push({ x: this.w + 20, y: ground - (Math.random() > 0.5 ? 88 : 30), r: 14, vx: -245, emoji: mode === 'tom_jerry_chase' ? '🧀' : '⭐' });
+                }
+            },
+            emitSparks(x, y, color, count = 8) {
+                for (let i = 0; i < count; i++) {
+                    const ang = (Math.PI * 2 * i) / count;
+                    const spd = 60 + Math.random() * 120;
+                    this.sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 25, life: 0.4, color });
+                }
+            },
+            loop(ts) {
+                if (this.status !== 'playing') return;
+                const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+                this.lastTs = ts;
+                this.step(dt); this.renderFrame();
+                if (this.status === 'playing') this.rafId = requestAnimationFrame((t) => this.loop(t));
+            },
+            step(dt) {
+                this.runTime += dt;
+                if (this.invulnSec > 0) this.invulnSec = Math.max(0, this.invulnSec - dt);
+                if (this.boostSec > 0) this.boostSec = Math.max(0, this.boostSec - dt);
+                this.score += dt * 6;
+                this.roadScroll = (this.roadScroll + 220 * dt) % 64;
+                this.refreshHud();
+
+                const spd = this.boostSec > 0 ? 430 : 310;
+                let dir = 0;
+                if (this.leftDown) dir -= 1;
+                if (this.rightDown) dir += 1;
+                this.player.x = Math.max(20, Math.min(this.w - this.player.w - 20, this.player.x + dir * spd * dt));
+
+                if (this.currentMod && this.currentMod.mode === 'tom_jerry_chase') {
+                    const targetX = Math.max(18, Math.min(this.player.x - 105, this.w * 0.28));
+                    this.rival.x += (targetX - this.rival.x) * Math.min(1, dt * 4);
+                }
+
+                const ground = this.groundLine();
+                if (!this.player.onGround) {
+                    this.player.vy += 1650 * dt; this.player.y += this.player.vy * dt;
+                    if (this.player.y >= ground - this.player.h) { this.player.y = ground - this.player.h; this.player.vy = 0; this.player.onGround = true; }
+                } else this.player.y = ground - this.player.h;
+
+                this.hazardTimer -= dt;
+                if (this.hazardTimer <= 0) { this.spawnHazard(); this.hazardTimer = 0.95 + Math.random() * 0.65; }
+                this.pickupTimer -= dt;
+                if (this.pickupTimer <= 0) { this.spawnPickup(); this.pickupTimer = 1.2 + Math.random() * 1.0; }
+
+                for (let i = this.shots.length - 1; i >= 0; i--) {
+                    this.shots[i].y += this.shots[i].vy * dt;
+                    if (this.shots[i].y < -30) this.shots.splice(i, 1);
+                }
+
+                for (let i = this.hazards.length - 1; i >= 0; i--) {
+                    const hz = this.hazards[i];
+                    if (hz.vx) hz.x += hz.vx * dt;
+                    if (hz.vy) hz.y += hz.vy * dt;
+
+                    let cleared = false;
+                    for (let j = this.shots.length - 1; j >= 0; j--) {
+                        const s = this.shots[j];
+                        if (s.x < hz.x + hz.w && s.x + s.w > hz.x && s.y < hz.y + hz.h && s.y + s.h > hz.y) {
+                            this.shots.splice(j, 1); this.emitSparks(hz.x + 20, hz.y + 20, '#38bdf8', 10);
+                            this.score += 15; cleared = true; break;
+                        }
+                    }
+                    if (cleared) { this.hazards.splice(i, 1); continue; }
+
+                    const hit = this.player.x + 6 < hz.x + hz.w - 4 && this.player.x + this.player.w - 6 > hz.x + 4 && this.player.y + 6 < hz.y + hz.h - 4 && this.player.y + this.player.h - 6 > hz.y + 4;
+                    if (hit && this.invulnSec <= 0) { this.crash(); return; }
+                    if (hz.x < -80 || hz.y > this.h + 80) this.hazards.splice(i, 1);
+                }
+
+                for (let i = this.pickups.length - 1; i >= 0; i--) {
+                    const pk = this.pickups[i];
+                    if (pk.vx) pk.x += pk.vx * dt;
+                    if (pk.vy) pk.y += pk.vy * dt;
+                    if (Math.hypot((this.player.x + 25) - pk.x, (this.player.y + 25) - pk.y) < pk.r + 24) {
+                        audioFx.good(); this.score += 10; this.emitSparks(pk.x, pk.y, '#34d399', 7);
+                        this.pickups.splice(i, 1); continue;
+                    }
+                    if (pk.x < -50 || pk.y > this.h + 50) this.pickups.splice(i, 1);
+                }
+
+                for (let i = this.sparks.length - 1; i >= 0; i--) {
+                    const sp = this.sparks[i];
+                    sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt;
+                    if (sp.life <= 0) this.sparks.splice(i, 1);
+                }
+
+                if (this.runTime >= this.nextStopSec && this.currentMod) {
+                    this.nextStopSec = this.runTime + 9.0;
+                    stopCycleMgr.trigger(this.currentMod.id);
+                }
+            },
+            renderFrame() {
+                const ctx = this.ctx, w = this.w, h = this.h, ground = this.groundLine();
+                const mode = this.currentMod ? this.currentMod.mode : 'rally_car';
+
+                const bg = ctx.createLinearGradient(0, 0, 0, h);
+                if (mode === 'football_rush') { bg.addColorStop(0, '#052e16'); bg.addColorStop(1, '#14532d'); }
+                else if (mode === 'wrestling_ring') { bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(1, '#31102e'); }
+                else if (mode === 'tom_jerry_chase') { bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#334155'); }
+                else { bg.addColorStop(0, '#071326'); bg.addColorStop(1, '#0e2342'); }
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
+                if (mode === 'rally_car') {
+                    ctx.setLineDash([28, 22]);
+                    for (let y = -this.roadScroll; y < h; y += 64) {
+                        ctx.beginPath(); ctx.moveTo(w * 0.33, y); ctx.lineTo(w * 0.33, y + 32); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(w * 0.66, y); ctx.lineTo(w * 0.66, y + 32); ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                } else {
+                    ctx.fillStyle = mode === 'football_rush' ? '#166534' : 'rgba(15,23,42,0.5)';
+                    ctx.fillRect(0, ground, w, h - ground);
+                    ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, ground, w, 3);
+                }
+
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                if (mode === 'tom_jerry_chase') {
+                    const bob = Math.sin(this.runTime * 16) * 4;
+                    ctx.font = '38px sans-serif';
+                    ctx.fillText('🐱', this.rival.x + 22, this.rival.y + 22 + bob);
+                }
+
+                ctx.font = '26px sans-serif';
+                for (const pk of this.pickups) ctx.fillText(pk.emoji, pk.x, pk.y);
+                for (const s of this.shots) ctx.fillText(s.emoji, s.x + 8, s.y + 8);
+                ctx.font = '34px sans-serif';
+                for (const hz of this.hazards) ctx.fillText(hz.emoji, hz.x + hz.w / 2, hz.y + hz.h / 2);
+
+                const pEmoji = mode === 'rally_car' ? '🚗' : mode === 'tom_jerry_chase' ? '🐭' : mode === 'football_rush' ? '🏃' : '🥊';
+                if (this.invulnSec > 0) {
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(this.player.x + 25, this.player.y + 26, 32, 0, Math.PI * 2); ctx.stroke();
+                }
+                ctx.font = '42px sans-serif';
+                ctx.fillText(pEmoji, this.player.x + 25, this.player.y + 26);
+
+                for (const sp of this.sparks) {
+                    ctx.globalAlpha = Math.max(0, sp.life * 2.4);
+                    ctx.fillStyle = sp.color;
+                    ctx.beginPath(); ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+        };
+
+        /* =====================================================================
+           9. MODULE 5: COMPASS & REAL GEMINI AI CAREER PLAN
+           ===================================================================== */
+        const compassModule = {
+            currentQ: null, answeredLock: false,
+            open() { this.analyzeRoutine(); this.loadNextQuestion(); this.updateBadge(); },
+            updateBadge() {
+                document.getElementById('compassPctBadge').textContent = `${arenaStore.getPercent('career_compass')}%`;
+                document.getElementById('compassQCounter').textContent = `${arenaStore.getAnsweredCount('career_compass')}/6`;
+            },
+            analyzeRoutine() {
+                const sleepVal = document.getElementById('sleepTimeInput').value || '22:00';
+                const wakeVal = document.getElementById('wakeTimeInput').value || '05:00';
+                const [sh, sm] = sleepVal.split(':').map(Number);
+                const [wh, wm] = wakeVal.split(':').map(Number);
+                let sleepMins = sh * 60 + sm, wakeMins = wh * 60 + wm;
+                if (wakeMins <= sleepMins) wakeMins += 24 * 60;
+                const hours = ((wakeMins - sleepMins) / 60).toFixed(1);
+                const note = (Number(hours) >= 7 && Number(hours) <= 9)
+                    ? `مدة نومك (${hours} ساعة) مثالية لدعم التركيز والذاكرة.`
+                    : `مدة نومك (${hours} ساعة)؛ يُفضّل 7–8 ساعات لثبات التركيز.`;
+                document.getElementById('routineAdviceBox').innerHTML = `
+                    <div><strong class="text-purple-300">تحليل النوم (${sleepVal} ← ${wakeVal}):</strong> ${note}</div>
+                    <div><strong class="text-emerald-300">الوجبات:</strong> فطور متوازن (بروتين + شوفان/خبز كامل + ماء) وغداء معتدل وتجنب الكافيين قبل النوم بـ 6 ساعات.</div>
+                `;
+            },
+            loadNextQuestion() {
+                const q = arenaStore.getNextNonRepeatingQuestion('career_compass');
+                this.currentQ = q; this.answeredLock = false;
+                document.getElementById('compassQTopic').textContent = q.topic;
+                document.getElementById('compassQIdLabel').textContent = q.id.toUpperCase();
+                document.getElementById('compassQText').textContent = q.question;
+                document.getElementById('compassQFeedback').classList.add('hidden');
+                document.getElementById('compassQOptions').innerHTML = q.options.map((op, i) => `
+                    <button onclick="compassModule.answerQ(${i})" class="touch-btn text-right w-full p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-slate-100 transition">${op}</button>
+                `).join('');
+            },
+            answerQ(idx) {
+                if (this.answeredLock || !this.currentQ) return;
+                this.answeredLock = true;
+                const q = this.currentQ;
+                arenaStore.recordAnswer('career_compass', q.id);
+                Array.from(document.getElementById('compassQOptions').querySelectorAll('button')).forEach((b, i) => {
+                    b.disabled = true;
+                    if (i === q.correctIndex) b.className = 'text-right w-full p-3 rounded-xl bg-emerald-950/85 border-2 border-emerald-400 text-xs sm:text-sm font-black text-emerald-200';
+                    else if (i === idx) b.className = 'text-right w-full p-3 rounded-xl bg-rose-950/75 border border-rose-500 text-xs sm:text-sm font-bold text-rose-200';
+                });
+                const fb = document.getElementById('compassQFeedback');
+                if (idx === q.correctIndex) {
+                    audioFx.good(); arenaStore.addXp(20);
+                    fb.className = 'rounded-xl p-3 border border-emerald-500/40 bg-emerald-500/10 text-xs sm:text-sm font-tajawal text-emerald-200';
+                    fb.innerHTML = `<strong>أحسنت (+20 XP):</strong> ${q.explanation}`;
+                } else {
+                    audioFx.hit(); arenaStore.addXp(10);
+                    fb.className = 'rounded-xl p-3 border border-amber-500/40 bg-amber-500/10 text-xs sm:text-sm font-tajawal text-amber-100';
+                    fb.innerHTML = `<strong>توضيح (+10 XP):</strong> ${q.explanation}`;
+                }
+                fb.classList.remove('hidden'); this.updateBadge();
+            },
+            async evaluateCareerPlan() {
+                const val = (document.getElementById('compassAiInput').value || '').trim();
+                const reply = document.getElementById('compassAiReply');
+                if (val.length < 6) {
+                    reply.textContent = 'اكتب خطتك للشهادات أو استعدادك لمعرض الظهران أولاً.';
+                    reply.classList.remove('hidden'); return;
+                }
+                const btn = document.getElementById('compassAiBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التقييم...</span>';
+                try {
+                    const sys = "أنت مستشار مهني تقني. قيّم خطة الطالب المهنية بإيجاز وأعد JSON فيه: feedback (تعليق عملي مشجع ومحدد) و points (من 15 إلى 40).";
+                    const res = await callGeminiJson(sys, val, {
+                        type: "OBJECT",
+                        properties: { feedback: { type: "STRING" }, points: { type: "NUMBER" } },
+                        required: ["feedback", "points"]
+                    });
+                    const pts = Math.max(15, Math.min(40, Number(res.points) || 25));
+                    arenaStore.addXp(pts); audioFx.good();
+                    reply.innerHTML = `<strong>تقييم Gemini AI (+${pts} XP):</strong> ${res.feedback}`;
+                } catch (e) {
+                    arenaStore.addXp(20); audioFx.good();
+                    reply.innerHTML = `<strong>تقييم مبدئي (+20 XP):</strong> خطة جيدة؛ اربط كل شهادة بمشروع عملي تذكره في معارض التوظيف بالظهران.`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>تقييم خطتي بـ Gemini AI</span>';
+                    reply.classList.remove('hidden'); arenaHub.render();
+                }
+            }
+        };
+
+        /* =====================================================================
+           10. FINAL EXAM (15 QUESTIONS / 30 MINUTES)
+           ===================================================================== */
+        const finalExamMgr = {
+            questions: [], answers: {}, idx: 0, secsLeft: 30 * 60, intervalId: null,
+            buildSet() {
+                const take = (id, n) => (QUESTION_BANKS[id] || []).slice(0, n);
+                const list = [...take('car_rally', 3), ...take('office_chase', 3), ...take('soccer_rush', 3), ...take('cyber_wrestling', 3), ...take('career_compass', 2)];
+                list.push({ id: 'final_open', topic: 'الخلاصة للمشرف', openEnded: true, question: 'سؤال (15/15 - مفتوح): لخّص أهم ما تعلمته في التدريب التعاوني والشهادة التي تستهدفها بعد التخرج.' });
+                return list;
+            },
+            open() {
+                document.getElementById('hubView').classList.add('hidden');
+                document.getElementById('arcadeGameView').classList.add('hidden');
+                document.getElementById('compassView').classList.add('hidden');
+                document.getElementById('finalExamView').classList.remove('hidden');
+                document.getElementById('finalExamActiveBox').classList.remove('hidden');
+                document.getElementById('examReportCard').classList.add('hidden');
+                this.questions = this.buildSet(); this.answers = {}; this.idx = 0; this.secsLeft = 30 * 60;
+                if (this.intervalId) clearInterval(this.intervalId);
+                this.paintClock();
+                this.intervalId = setInterval(() => {
+                    this.secsLeft--; this.paintClock();
+                    if (this.secsLeft <= 0) { clearInterval(this.intervalId); this.submit(); }
+                }, 1000);
+                this.renderQ();
+            },
+            paintClock() {
+                const rem = Math.max(0, this.secsLeft);
+                document.getElementById('finalExamTimer').textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+            },
+            renderQ() {
+                const q = this.questions[this.idx];
+                document.getElementById('finalExamIdxText').textContent = `${this.idx + 1} / ${this.questions.length}`;
+                document.getElementById('finalExamTopicTag').textContent = q.topic;
+                document.getElementById('finalExamKindTag').textContent = q.openEnded ? 'إجابة مفتوحة للمشرف' : 'اختيار من متعدد';
+                document.getElementById('finalExamQTitle').textContent = q.question;
+                const choices = document.getElementById('finalExamChoices');
+                const openBox = document.getElementById('finalExamOpenBox');
+                if (q.openEnded) {
+                    choices.classList.add('hidden'); openBox.classList.remove('hidden');
+                    document.getElementById('finalExamOpenText').value = this.answers[q.id] || '';
+                } else {
+                    openBox.classList.add('hidden'); choices.classList.remove('hidden');
+                    choices.innerHTML = q.options.map((opt, i) => `
+                        <button onclick="finalExamMgr.choose(${i})" class="touch-btn text-right w-full p-3.5 rounded-xl border text-xs sm:text-sm font-bold transition ${this.answers[q.id] === i ? 'bg-sky-950/85 border-sky-400 text-sky-200' : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800 text-slate-200'}">${opt}</button>
+                    `).join('');
+                }
+                document.getElementById('finalExamPrevBtn').disabled = this.idx === 0;
+            },
+            saveOpen() { const q = this.questions[this.idx]; if (q && q.openEnded) this.answers[q.id] = (document.getElementById('finalExamOpenText').value || '').trim(); },
+            choose(i) { const q = this.questions[this.idx]; if (!q || q.openEnded) return; this.answers[q.id] = i; this.renderQ(); },
+            prev() { this.saveOpen(); if (this.idx > 0) { this.idx--; this.renderQ(); } },
+            next() { this.saveOpen(); if (this.idx < this.questions.length - 1) { this.idx++; this.renderQ(); } },
+            submit() {
+                this.saveOpen();
+                if (this.intervalId) { clearInterval(this.intervalId); this.intervalId = null; }
+                let score = 0;
+                for (const q of this.questions) {
+                    if (q.openEnded) { if ((this.answers[q.id] || '').trim().length >= 10) score += 1; }
+                    else if (this.answers[q.id] === q.correctIndex) score += 1;
+                }
+                const tot = this.questions.length, pct = Math.round((score / tot) * 100);
+                arenaStore.data.bestExamPct = Math.max(arenaStore.data.bestExamPct || 0, pct);
+                arenaStore.addXp(score * 15);
+                document.getElementById('finalExamActiveBox').classList.add('hidden');
+                document.getElementById('examReportCard').classList.remove('hidden');
+                document.getElementById('repScore').textContent = `${score} / ${tot}`;
+                document.getElementById('repPct').textContent = `${pct}%`;
+                document.getElementById('repVerdict').textContent = pct >= 70 ? 'اجتياز متميز — جاهز للمقابلات' : 'يُنصح بمراجعة المواقف العملية';
+                document.getElementById('repModulesGrid').innerHTML = ARENA_MODULES.map(m => `
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                        <span class="font-bold text-slate-200">${m.title}</span>
+                        <span class="font-black text-emerald-400">${arenaStore.getPercent(m.id)}%</span>
+                    </div>
+                `).join('');
+            },
+            copySummary() {
+                const text = `تقرير الاختبار النهائي - TechArena Pro\nالدرجة: ${document.getElementById('repScore').textContent} | النسبة: ${document.getElementById('repPct').textContent} | XP: ${arenaStore.data.xp}`;
+                try {
+                    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                    const n = document.getElementById('repCopyNotice'); n.textContent = 'تم نسخ ملخص التقرير بنجاح.'; n.classList.remove('hidden');
+                } catch (e) {}
+            },
+            exitExam() {
+                if (this.intervalId) { clearInterval(this.intervalId); this.intervalId = null; }
+                document.getElementById('finalExamView').classList.add('hidden');
+                document.getElementById('hubView').classList.remove('hidden');
+                arenaHub.render();
+            }
+        };
+
+        /* =====================================================================
+           11. INITIALIZATION
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            arenaStore.load();
+            arenaHub.render();
+            arcadeEngine.init();
+            alertCenter.initAutoSync();
+            alertCenter.renderTopBar();
+        });
+    </script>
+</body>
+</html>
